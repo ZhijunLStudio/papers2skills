@@ -1,0 +1,38 @@
+# Debug configuration: limit to 10 papers for quick testing
+# Copy to config/pipeline.yaml or use: python run_pipeline.py --config examples/config_debug.yaml
+
+max_papers: 10
+
+output_dir: "${OUTPUT_DIR}"
+pdf_input_dir: "${PDF_INPUT_DIR}"
+
+arxiv:
+  keywords:
+    example_search: 'all:"machine learning"'
+  date_start: "2025-01-01"
+  date_end: "2026-01-01"
+  request_delay: 5.0
+
+pdf:
+  max_concurrent: 5
+  timeout: 300
+  request_delay: 1.5
+
+pdf2md:
+  use_ocr_fallback: false
+  paddleocr_vl:
+    model_path: "${PADDLEOCR_VL_MODEL_PATH}"
+    device: "gpu"
+    gpu_id: 0
+    max_pages: 50
+
+llm:
+  base_url: "${LLM_BASE_URL}"
+  api_key: "${LLM_API_KEY}"
+  model: "${LLM_MODEL}"
+  temperature: 0.3
+  max_tokens: 65536
+  max_concurrent: 3
+
+skills:
+  output_format: "markdown"

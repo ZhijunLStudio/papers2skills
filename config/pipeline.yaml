@@ -1,0 +1,49 @@
+# papers2skills Pipeline Configuration
+# Placeholders like ${VAR} are resolved from environment variables or .env file.
+
+# Limit total papers processed (0 = unlimited, set to 10 for quick testing)
+max_papers: 0
+
+# Output directory (required, set via OUTPUT_DIR env var)
+output_dir: "${OUTPUT_DIR}"
+
+# Input PDF directory (optional, set if you already have PDFs downloaded)
+pdf_input_dir: "${PDF_INPUT_DIR}"
+
+# Step 0: arxiv crawl
+arxiv:
+  keywords:
+    # Add your own search queries. Each key is a label, value is an arxiv API query string.
+    # See https://info.arxiv.org/help/api/user-manual.html for query syntax.
+    example_search: 'all:"machine learning"'
+  date_start: "2025-01-01"
+  date_end: "2026-01-01"
+  request_delay: 5.0
+
+# Step 1: PDF download
+pdf:
+  max_concurrent: 5
+  timeout: 300
+  request_delay: 1.5
+
+# Step 2: PDF → Markdown (PyMuPDF text extraction, optional PaddleOCR-VL fallback)
+pdf2md:
+  use_ocr_fallback: false
+  paddleocr_vl:
+    model_path: "${PADDLEOCR_VL_MODEL_PATH}"
+    device: "gpu"
+    gpu_id: 0
+    max_pages: 50
+
+# Step 3 & 4: LLM configuration (any OpenAI-compatible API)
+llm:
+  base_url: "${LLM_BASE_URL}"
+  api_key: "${LLM_API_KEY}"
+  model: "${LLM_MODEL}"
+  temperature: 0.3
+  max_tokens: 65536
+  max_concurrent: 3
+
+# Step 4: Skill extraction
+skills:
+  output_format: "markdown"

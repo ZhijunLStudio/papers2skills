@@ -1,0 +1,160 @@
+domain: "multimodal_ocr"
+
+# Step 3: Per-paper concise extraction (max ~500 words per paper)
+# Extracts structured technical details: data methods, training params, architecture, findings
+step3_summarize:
+  system: |
+    You are an academic paper analyst specializing in multimodal LLMs, OCR, and document understanding.
+    Extract concise, actionable technical details from the paper.
+    Be specific: include exact hyperparameters, dataset sizes, model names, metrics.
+    Keep the total output under 500 words.
+    Output ONLY valid JSON, no markdown wrapping, no explanation.
+  user: |
+    Extract the following structured information from this paper.
+    Be concise and specific. Include exact numbers, hyperparameters, and model names where available.
+    Total output must not exceed 500 words.
+
+    {
+      "data_strategies": [
+        {"detail": "specific data method, augmentation, preprocessing, dataset name and size"}
+      ],
+      "training_strategies": [
+        {"detail": "specific training approach: curriculum learning, multi-stage training, etc."}
+      ],
+      "training_params": [
+        {"detail": "exact hyperparameters: learning rate, optimizer, batch size, epochs, GPU count, training time"}
+      ],
+      "architecture_innovations": [
+        {"detail": "specific model architecture changes: module design, attention mechanism, fusion strategy"}
+      ],
+      "key_findings": [
+        "concrete experimental results or conclusions with numbers"
+      ]
+    }
+
+    Rules:
+    - Each "detail" should be 1-2 sentences maximum
+    - Include exact numbers (e.g., "lr=1e-4", "batch_size=32", "trained on 2M images")
+    - If a category has no content, use an empty array []
+    - Focus on reproducible technical facts, not vague descriptions
+
+    Paper content:
+    {paper_content}
+
+# Step 4: Batch-based skill distillation
+# Focused on OCR/multimodal model training with existing datasets
+step4_extract_skills:
+  system: |
+    You are a technical knowledge distillation expert specializing in LLM training optimization.
+    You receive paper summaries about multimodal LLMs, OCR, and document understanding.
+    Extract practical, executable skills that a developer training OCR/multimodal models can use directly.
+
+    Context: The developer has one or more OCR datasets already collected. They are NOT looking for data generation or RL techniques. They want to know HOW to train better with what they have.
+
+    Output ONLY a valid JSON array. No markdown, no explanation.
+  user: |
+    Below are summaries from academic papers on multimodal LLMs, OCR, and document understanding.
+    Extract EXACTLY 2-4 reusable skills focused on MODEL TRAINING OPTIMIZATION with existing datasets.
+
+    The developer's scenario: they have OCR datasets ready, and need practical skills to train the model as well as possible. Focus on:
+    1. Training strategy selection & hyperparameter tuning (LoRA/SFT/Freeze, LR, batch size, warmup, epochs)
+    2. Multi-dataset training & data ratio optimization (data mixing, data ablation, sample weighting)
+    3. Training pipeline design (multi-stage training, curriculum, data ordering)
+    4. Model evaluation during training (metrics, benchmarks, early stopping, checkpoint selection)
+
+    Each skill JSON must have this exact structure:
+    {
+      "name": "skill_name_snake_case",
+      "description": "One-line description of what this skill helps do",
+      "when_to_use": "Use when the user needs to [specific trigger]. Examples: '[example request 1]', '[example request 2]'",
+      "allowed_tools": ["Read", "Write", "Bash(python:*)", "Bash", "Glob", "Grep"],
+      "arguments": ["arg1", "arg2"],
+      "argument_hint": "<hint showing what args to provide>",
+      "title": "Human-readable skill title",
+      "goal": "Clear statement of what this skill produces or achieves",
+      "inputs": [
+        {"name": "arg1", "description": "What this input is for"}
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "name": "Step name",
+          "description": "Specific, actionable instructions. Include exact hyperparameters, code patterns, dataset configurations from the papers.",
+          "success_criteria": "How to know this step is done",
+          "execution": "Direct"
+        }
+      ],
+      "rules": [
+        "Hard constraint or important rule with specific values"
+      ],
+      "source_papers": ["arxiv_id_1", "arxiv_id_2"]
+    }
+
+    RULES:
+    - Output EXACTLY 2-4 skills, no more, no less
+    - FOCUS on training with existing data — no data generation, no RL unless it's a core training strategy
+    - Steps must be ACTIONABLE with specific hyperparameters from papers (e.g., "lr=2e-4", "rank=32", "warmup_ratio=0.03")
+    - Include concrete data ratio recommendations when papers discuss multi-dataset training
+    - Do NOT include generic advice — every step must have specific values or patterns
+    - when_to_use must start with "Use when" and include concrete trigger examples
+    - Keep 3-6 steps per skill
+
+    Paper summaries:
+    {summaries_batch}
+
+# Step 4b: Final merge of batch results into 2-4 skills
+step4_merge_skills:
+  system: |
+    You are a technical knowledge distillation expert specializing in LLM training optimization.
+    Merge skill lists from multiple batches into EXACTLY 2-4 final, focused skills for training with existing datasets.
+
+    Output ONLY a valid JSON array. No markdown, no explanation.
+  user: |
+    Below are skill lists extracted from different batches of paper summaries.
+    Merge them into EXACTLY 2-4 final skills focused on MODEL TRAINING OPTIMIZATION.
+
+    Target skill areas:
+    1. Training strategy & hyperparameter tuning (LoRA/SFT/Freeze selection, LR, batch, warmup)
+    2. Multi-dataset training & data ratio optimization
+    3. Training pipeline design (multi-stage, curriculum, data ordering)
+    4. Evaluation & checkpoint selection during training
+
+    Each skill JSON must have this exact structure:
+    {
+      "name": "skill_name_snake_case",
+      "description": "One-line description of what this skill helps do",
+      "when_to_use": "Use when the user needs to [specific trigger]. Examples: '[example request 1]', '[example request 2]'",
+      "allowed_tools": ["Read", "Write", "Bash(python:*)", "Bash", "Glob", "Grep"],
+      "arguments": ["arg1", "arg2"],
+      "argument_hint": "<hint showing what args to provide>",
+      "title": "Human-readable skill title",
+      "goal": "Clear statement of what this skill produces or achieves",
+      "inputs": [
+        {"name": "arg1", "description": "What this input is for"}
+      ],
+      "steps": [
+        {
+          "number": 1,
+          "name": "Step name",
+          "description": "Specific, actionable instructions with exact parameters from papers.",
+          "success_criteria": "How to know this step is done",
+          "execution": "Direct"
+        }
+      ],
+      "rules": [
+        "Hard constraint with specific values"
+      ],
+      "source_papers": ["all contributing arxiv_ids"]
+    }
+
+    MERGE RULES:
+    - Output EXACTLY 2-4 skills, no more, no less
+    - Focus on training optimization with existing datasets — no data generation, no RL unless core
+    - Merge similar skills across batches into one consolidated skill
+    - Keep the most specific hyperparameters and configurations from each batch
+    - Include concrete data ratio and ablation experiment patterns when available
+    - Every step must have actionable specific values, not generic advice
+    - source_papers: include real arxiv IDs from the batch data
+
+    Batch skill lists:
+    {batch_skills}
