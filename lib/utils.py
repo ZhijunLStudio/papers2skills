@@ -49,7 +49,7 @@ def load_summaries(summaries_dir: str) -> list[dict]:
     return summaries
 
 
-def sanitize_filename(name: str, max_len: int = 60) -> str:
+def sanitize_filename(name: str, max_len: int = 200) -> str:
     """清理文件名中的非法字符"""
     clean = re.sub(r'[\\/:*?"<>|]', "_", name)
     clean = clean.strip(". ")

@@ -4,7 +4,7 @@
 # Limit total papers processed (0 = unlimited, set to 10 for quick testing)
 max_papers: 0
 
-# Output directory (required, set via OUTPUT_DIR env var)
+# Output directory (default: current working directory)
 output_dir: "${OUTPUT_DIR}"
 
 # Input PDF directory (optional, set if you already have PDFs downloaded)

@@ -61,12 +61,12 @@ async def main():
     # Load config with env var resolution
     config = load_config_with_env(str(base_dir / args.config))
 
-    # Resolve output_dir
-    output_dir_str = config.get("output_dir", "./output")
+    # Resolve output_dir (relative paths resolve against cwd, not project dir)
+    output_dir_str = config.get("output_dir", ".")
     if not output_dir_str:
-        output_dir_str = "./output"
+        output_dir_str = "."
     if not os.path.isabs(output_dir_str):
-        output_dir_str = str((base_dir / output_dir_str).resolve())
+        output_dir_str = str(Path.cwd() / output_dir_str)
     config["output_dir"] = output_dir_str
 
     # Load prompts if available

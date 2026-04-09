@@ -318,7 +318,7 @@ async def run(config: dict, prompts: dict = None):
     # Save final skills as Claude Code directory format: skill-name/SKILL.md
     print(f"\n--- Saving {len(final_skills)} final skills ---")
     for skill in final_skills:
-        dir_name = sanitize_filename(skill.get("name", "unnamed"), 40)
+        dir_name = sanitize_filename(skill.get("name", "unnamed"))
         skill_dir = skills_dir / dir_name
         skill_dir.mkdir(parents=True, exist_ok=True)
         md_path = skill_dir / "SKILL.md"
